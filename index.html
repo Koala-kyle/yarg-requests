@@ -214,7 +214,7 @@ $('fPin').addEventListener('submit',async e=>{
 function openReq(i){
   picked=songs[i];
   $('rSong').textContent=picked.t;$('rArtist').textContent=picked.a;
-  $('rInst').innerHTML='<option>Any</option>'+picked.d.map((v,j)=>v>=0&&j<5?`<option>${INSTFULL[j]}</option>`:'').join('');
+  $('rInst').innerHTML='<option>Any</option>'+picked.d.map((v,j)=>v>=0&&j<4?`<option>${INSTFULL[j]}</option>`:'').join('');
   $('rName').value=store.get('yargName');$('rMsg').textContent='';$('rMsg').className='msg';$('rGo').disabled=false;
   $('dReq').showModal();if(!$('rName').value)$('rName').focus();
 }
