@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#140c0f);--ink:light-dark(#1d1216,#f6ecee);--mut:light-dark(#6d5a60,#b9a5ab);--band:light-dark(#8f1022,#5e0a16);--card:light-dark(#fff,#1f1418);--line:light-dark(#eadfd6,#33232a);--acc:#ffcc33;--accInk:#2a1a00;--ok:light-dark(#1d6b3a,#7fd69e)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#140c0f);--ink:light-dark(#1d1216,#f6ecee);--mut:light-dark(#6d5a60,#b9a5ab);--band:light-dark(#8f1022,#5e0a16);--card:light-dark(#fff,#1f1418);--line:light-dark(#eadfd6,#33232a);--pos:light-dark(#8f1022,#ff8a9a);--acc:#ffcc33;--accInk:#2a1a00;--ok:light-dark(#1d6b3a,#7fd69e)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;font-weight:400;line-height:1.05;margin:0}
 button,select,input{font:inherit;font-size:16px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1000px;margin:0 auto}
@@ -22,6 +22,8 @@ button,select,input{font:inherit;font-size:16px}
 <style>
 header{background:var(--band);color:#fff;padding:20px 16px 0}
 header h1{font-size:clamp(34px,7vw,52px)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.langb{min-height:44px;border:1px solid #ffffff66;background:transparent;color:#fff;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer;white-space:nowrap}
 header p{margin:6px 0 14px;color:#ffd9de}
 .tabs{display:flex;gap:4px}
 .tabs button{min-height:46px;border:0;border-radius:10px 10px 0 0;padding:0 20px;background:transparent;color:#ffd9de;font-weight:700;cursor:pointer}
@@ -29,11 +31,11 @@ header p{margin:6px 0 14px;color:#ffd9de}
 .tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--accInk);font-size:13px}
 </style>
 <header><div class="wrap">
-  <h1>Pick a song</h1>
+  <div class="top"><h1 data-t="title">Pick a song</h1><button id="lang" class="langb" type="button" lang="ja">日本語</button></div>
   <p id="sub">Loading the song list…</p>
   <div class="tabs" role="tablist">
-    <button id="tSongs" role="tab" aria-selected="true" type="button">Songs</button>
-    <button id="tQueue" role="tab" aria-selected="false" type="button">Queue<span class="n" id="qn">0</span></button>
+    <button id="tSongs" role="tab" aria-selected="true" type="button"><span data-t="songs">Songs</span></button>
+    <button id="tQueue" role="tab" aria-selected="false" type="button"><span data-t="queue">Queue</span><span class="n" id="qn">0</span></button>
   </div>
 </div></header>
 
@@ -68,37 +70,37 @@ footer{color:var(--mut);font-size:13px;padding:0 16px 30px}
 <div class="bar"><div class="wrap">
   <div class="search">
     <input id="q" type="search" placeholder="Search song, artist or album" autocomplete="off" aria-label="Search songs">
-    <button id="rand" class="btn alt" type="button">Surprise me</button>
+    <button id="rand" class="btn alt" type="button" data-t="rand">Surprise me</button>
   </div>
   <div class="chips" id="chips" role="group" aria-label="Genre"></div>
   <div class="sel">
-    <select id="dec" aria-label="Decade"><option value="">Any decade</option></select>
+    <select id="dec" aria-label="Decade"><option value="" data-t="anyDec">Any decade</option></select>
     <select id="inst" aria-label="Instrument">
-      <option value="">Any instrument</option>
-      <option value="0">Has guitar</option><option value="1">Has bass</option>
-      <option value="2">Has drums</option><option value="3">Has vocals</option>
-      <option value="4">Has keys</option><option value="5">Has vocal harmonies</option>
+      <option value="" data-t="anyInst">Any instrument</option>
+      <option value="0" data-t="hasG">Has guitar</option><option value="1" data-t="hasB">Has bass</option>
+      <option value="2" data-t="hasD">Has drums</option><option value="3" data-t="hasV">Has vocals</option>
+      <option value="5" data-t="hasH">Has vocal harmonies</option>
     </select>
     <select id="sort" aria-label="Sort">
-      <option value="artist">Artist A–Z</option><option value="title">Song A–Z</option>
-      <option value="new">Newest first</option><option value="old">Oldest first</option>
-      <option value="short">Shortest first</option>
+      <option value="artist" data-t="sArtist">Artist A–Z</option><option value="title" data-t="sTitle">Song A–Z</option>
+      <option value="new" data-t="sNew">Newest first</option><option value="old" data-t="sOld">Oldest first</option>
+      <option value="short" data-t="sShort">Shortest first</option>
     </select>
   </div>
 </div></div>
 <main><div class="wrap">
   <div class="count" id="count"></div>
   <ul id="list"></ul>
-  <button id="more" class="btn alt" type="button" hidden>Show more songs</button>
+  <button id="more" class="btn alt" type="button" hidden data-t="more">Show more songs</button>
 </div></main>
-<footer><div class="wrap">Genres marked * are a best guess. Numbers next to each instrument are its difficulty (0 easiest, 6 hardest).</div></footer>
+<footer><div class="wrap" data-t="foot">Genres marked * are a best guess. Numbers next to each instrument are its difficulty (0 easiest, 6 hardest).</div></footer>
 </section>
 
 <!-- QUEUE VIEW -->
 <style>
 #vQueue main h2{font-size:28px;margin:8px 0 10px}
 .qi{grid-template-columns:auto minmax(0,1fr) auto}
-.pos{font-family:Anton,Impact,sans-serif;font-size:28px;color:var(--band);width:1.6em;text-align:center}
+.pos{font-family:Anton,Impact,sans-serif;font-size:28px;color:var(--pos);width:1.6em;text-align:center}
 .who{font-size:14px;color:var(--mut)}
 .host{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .host .btn{min-height:40px;padding:0 12px}
@@ -110,12 +112,12 @@ footer{color:var(--mut);font-size:13px;padding:0 16px 30px}
 <main><div class="wrap">
   <div class="hostbar">
     <span class="note" id="qstat">Loading the queue…</span>
-    <span><button id="refresh" class="btn alt" type="button">Refresh</button> <button id="hostBtn" class="btn alt" type="button">Host</button></span>
+    <span><button id="refresh" class="btn alt" type="button" data-t="refresh">Refresh</button> <button id="hostBtn" class="btn alt" type="button" data-t="host">Host</button></span>
   </div>
-  <div id="hostTools" hidden class="hostbar"><span class="note">Host mode is on for this device.</span><span><button id="clearQ" class="btn alt" type="button">Clear queue</button> <button id="hostOff" class="btn alt" type="button">Leave host mode</button></span></div>
-  <h2>Up next</h2>
+  <div id="hostTools" hidden class="hostbar"><span class="note" data-t="hostOn">Host mode is on for this device.</span><span><button id="clearQ" class="btn alt" type="button" data-t="clear">Clear queue</button> <button id="hostOff" class="btn alt" type="button" data-t="hostOff">Leave host mode</button></span></div>
+  <h2 data-t="upNext">Up next</h2>
   <ul id="qlist"></ul>
-  <h2>Played</h2>
+  <h2 data-t="played">Played</h2>
   <ul id="plist" class="played"></ul>
 </div></main>
 </section>
@@ -133,32 +135,90 @@ dialog input,dialog select{min-height:46px;border:1px solid var(--line);border-r
 .msg.err{color:#d4233c}.msg.good{color:var(--ok);font-weight:700}
 </style>
 <dialog id="dReq"><form id="fReq">
-  <h2>Request this song</h2>
-  <div><div class="t" id="rSong"></div><div class="a" id="rArtist"></div></div>
-  <label>Your name<input id="rName" maxlength="40" required autocomplete="nickname"></label>
-  <label>You'll play<select id="rInst"></select></label>
+  <h2 data-t="reqTitle">Request this song</h2>
+  <div translate="no"><div class="t" id="rSong"></div><div class="a" id="rArtist"></div></div>
+  <label><span data-t="yourName">Your name</span><input id="rName" maxlength="40" required autocomplete="nickname"></label>
+  <label><span data-t="youPlay">You'll play</span><select id="rInst"></select></label>
   <div class="msg" id="rMsg" role="status"></div>
-  <div class="row"><button class="btn alt" type="button" id="rCancel">Cancel</button><button class="btn" id="rGo">Add to queue</button></div>
+  <div class="row"><button class="btn alt" type="button" id="rCancel" data-t="cancel">Cancel</button><button class="btn" id="rGo" data-t="add">Add to queue</button></div>
 </form></dialog>
 <dialog id="dPin"><form id="fPin">
-  <h2>Host mode</h2>
-  <p class="note" style="margin:0">Enter the host PIN to mark songs played or remove them. Only the host needs this.</p>
-  <label>Host PIN<input id="pin" type="password" autocomplete="off" required></label>
+  <h2 data-t="hostMode">Host mode</h2>
+  <p class="note" style="margin:0" data-t="pinHelp">Enter the host PIN to mark songs played or remove them. Only the host needs this.</p>
+  <label><span data-t="pinLabel">Host PIN</span><input id="pin" type="password" autocomplete="off" required></label>
   <div class="msg" id="pMsg" role="status"></div>
-  <div class="row"><button class="btn alt" type="button" id="pCancel">Cancel</button><button class="btn">Turn on</button></div>
+  <div class="row"><button class="btn alt" type="button" id="pCancel" data-t="cancel">Cancel</button><button class="btn" data-t="turnOn">Turn on</button></div>
 </form></dialog>
 
 <script src="config.js"></script>
 <script>
 {
 const URL_=(window.QUEUE_URL||'').trim();
-const INST=['Gtr','Bass','Drums','Vox','Keys','Harm'];
-const INSTFULL=['Guitar','Bass','Drums','Vocals','Keys','Harmonies'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
-let songs=[],view=[],shown=0,tag='',queue=[],played=[],picked=null;
+
+/* ---------- language ---------- */
+const T={
+en:{title:'Pick a song',songs:'Songs',queue:'Queue',rand:'Surprise me',search:'Search song, artist or album',anyDec:'Any decade',anyInst:'Any instrument',
+hasG:'Has guitar',hasB:'Has bass',hasD:'Has drums',hasV:'Has vocals',hasH:'Has vocal harmonies',sArtist:'Artist A–Z',sTitle:'Song A–Z',sNew:'Newest first',sOld:'Oldest first',sShort:'Shortest first',
+more:'Show more songs',foot:'Genres marked * are a best guess. Numbers next to each instrument are its difficulty (0 easiest, 6 hardest).',
+refresh:'Refresh',host:'Host',hostOn:'Host mode is on for this device.',clear:'Clear queue',clearSure:'Tap again to clear all',hostOff:'Leave host mode',upNext:'Up next',played:'Played',
+reqTitle:'Request this song',yourName:'Your name',youPlay:"You'll play",cancel:'Cancel',add:'Add to queue',hostMode:'Host mode',
+pinHelp:'Enter the host PIN to mark songs played or remove them. Only the host needs this.',pinLabel:'Host PIN',turnOn:'Turn on',
+loading:'Loading the song list…',loadFail:'The song list could not load. Refresh to try again.',
+sub:n=>`${n} songs. Find one, tap Request, and check the Queue to see when you're up.`,count:n=>`${n} song${n==='1'?'':'s'}`,
+noMatch:'No songs match. Try fewer words or another genre.',randMsg:'Random pick. Tap Surprise me again for another, or search to go back.',
+request:'Request',inQueue:'In queue',dec:d=>`${d}s`,all:'All',
+qstat:(n,t)=>`${n} waiting · updated ${t}`,qLoading:'Loading the queue…',qOff:'Requests are not switched on yet.',qFail:'Could not load the queue. Check your connection and tap Refresh.',
+qEmpty:'Nothing in the queue yet. Pick a song from the Songs tab.',pEmpty:'Nothing played yet.',bPlayed:'Played',bRemove:'Remove',bUndo:'Back to queue',
+now:'just now',min:m=>`${m} min ago`,hr:h=>`${h} h ago`,playedAgo:a=>`played ${a}`,
+adding:'Adding…',added:n=>`Added! You're #${n} in line.`,itsN:n=>` It's #${n}.`,netErr:'That didn\u2019t go through. Check your connection and try again.',
+tryAgain:'That didn\u2019t go through. Try again.',checking:'Checking…',pinFail:'Could not check the PIN.',
+inst:['Guitar','Bass','Drums','Vocals'],any:'Any',badge:['Gtr','Bass','Drums','Vox','Keys','Harm'],
+err:{}},
+ja:{title:'曲を選ぼう',songs:'曲',queue:'順番待ち',rand:'おまかせ',search:'曲名・アーティスト・アルバムで検索',anyDec:'すべての年代',anyInst:'すべての楽器',
+hasG:'ギターあり',hasB:'ベースあり',hasD:'ドラムあり',hasV:'ボーカルあり',hasH:'ハモリあり',sArtist:'アーティスト順',sTitle:'曲名順',sNew:'新しい順',sOld:'古い順',sShort:'短い順',
+more:'もっと見る',foot:'＊印のジャンルは推定です。楽器の横の数字は難易度です（0が最も簡単、6が最も難しい）。',
+refresh:'更新',host:'ホスト',hostOn:'この端末はホストモードです。',clear:'全てクリア',clearSure:'もう一度タップで全て削除',hostOff:'ホストモード終了',upNext:'次の曲',played:'演奏済み',
+reqTitle:'この曲をリクエスト',yourName:'お名前',youPlay:'担当パート',cancel:'キャンセル',add:'リクエストする',hostMode:'ホストモード',
+pinHelp:'ホスト用のPINを入力すると、曲を演奏済みにしたり削除したりできます。ホストのみ使用します。',pinLabel:'ホストPIN',turnOn:'オンにする',
+loading:'曲リストを読み込み中…',loadFail:'曲リストを読み込めませんでした。ページを再読み込みしてください。',
+sub:n=>`全${n}曲。曲を探して「リクエスト」をタップ。順番は「順番待ち」で確認できます。`,count:n=>`${n}曲`,
+noMatch:'該当する曲がありません。キーワードを減らすか、別のジャンルを試してください。',randMsg:'ランダムに選びました。もう一度「おまかせ」で別の曲、検索で一覧に戻ります。',
+request:'リクエスト',inQueue:'リクエスト済み',dec:d=>`${d}年代`,all:'すべて',
+qstat:(n,t)=>`${n}曲待ち · ${t}更新`,qLoading:'順番待ちを読み込み中…',qOff:'リクエスト機能はまだ準備中です。',qFail:'順番待ちを読み込めませんでした。接続を確認して「更新」をタップしてください。',
+qEmpty:'まだリクエストはありません。「曲」タブから選んでください。',pEmpty:'まだ演奏した曲はありません。',bPlayed:'演奏済み',bRemove:'削除',bUndo:'順番待ちに戻す',
+now:'たった今',min:m=>`${m}分前`,hr:h=>`${h}時間前`,playedAgo:a=>`${a}に演奏`,
+adding:'送信中…',added:n=>`追加しました！あなたは${n}番目です。`,itsN:n=>`（${n}番目）`,netErr:'送信できませんでした。接続を確認してもう一度お試しください。',
+tryAgain:'うまくいきませんでした。もう一度お試しください。',checking:'確認中…',pinFail:'PINを確認できませんでした。',
+inst:['ギター','ベース','ドラム','ボーカル'],any:'どれでも',badge:['ギター','ベース','ドラム','ボーカル','キーボード','ハモリ'],
+err:{'Song and name are required.':'曲とお名前は必須です。','The queue is full right now.':'現在、順番待ちがいっぱいです。','That song is already in the queue.':'その曲はすでに順番待ちに入っています。','Wrong host PIN.':'ホストPINが違います。','Request not found.':'リクエストが見つかりません。','Requests are not switched on yet.':'リクエスト機能はまだ準備中です。'},
+genre:{'Metal':'メタル','Alternative & Indie':'オルタナ・インディー','Rock':'ロック','Classic Rock':'クラシックロック','Pop Rock':'ポップロック','Punk & Emo':'パンク・エモ','Post-Hardcore & Mathcore':'ポストハードコア・マスコア','Pop & Dance':'ポップ・ダンス','Prog & Fusion':'プログレ・フュージョン','R&B, Funk & Hip-Hop':'R&B・ファンク・ヒップホップ','Country':'カントリー','J-Rock & Anime':'J-ロック・アニメ','New Wave & Goth':'ニューウェーブ・ゴス','Everything Else':'その他','Reggae & Ska':'レゲエ・スカ','Blues & Jazz':'ブルース・ジャズ','Novelty & Comedy':'ネタ曲・コミック'}}
+};
+const INST_EN=['Guitar','Bass','Drums','Vocals'];
+let lang=store.get('yargLang')||((navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en');
+const L=()=>T[lang];
+const tg=g=>(L().genre&&L().genre[g])||g;
+const terr=m=>(L().err[m])||m;
+const fmt=n=>n.toLocaleString(lang==='ja'?'ja-JP':'en-US');
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.title=lang==='ja'?'YARG 曲リクエスト':'YARG song requests';
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=L()[el.dataset.t];if(typeof v==='string')el.textContent=v});
+  $('q').placeholder=L().search;$('q').setAttribute('aria-label',L().search);
+  $('lang').textContent=lang==='ja'?'English':'日本語';$('lang').lang=lang==='ja'?'en':'ja';
+  if(songs.length){
+    $('sub').textContent=L().sub(fmt(songs.length));
+    $('dec').querySelectorAll('option[value]:not([value=""])').forEach(o=>o.textContent=L().dec(o.value));
+    chips();apply();
+  }else $('sub').textContent=L().loading;
+  drawQueue();
+}
+$('lang').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';store.set('yargLang',lang);applyLang()});
+
+let songs=[],view=[],shown=0,tag='',queue=[],played=[],picked=null,qloaded=false,qerr='';
 let pin=store.get('yargHostPin');
 const PAGE=60;
 
@@ -171,71 +231,73 @@ async function api(body){
 const qkey=(s,a)=>norm(s)+'|'+norm(a);
 let qset=new Set();
 async function loadQueue(){
-  if(!URL_){$('qstat').textContent='Requests are not switched on yet.';return}
+  if(!URL_){qerr=L().qOff;drawQueue();return}
   try{
     const d=await api();
     if(!d.ok)throw new Error(d.error);
-    queue=d.queue;played=d.played;
+    queue=d.queue;played=d.played;qloaded=true;qerr='';
     qset=new Set(queue.map(x=>qkey(x.song,x.artist)));
     drawQueue();
     if(!$('vSongs').hidden)refreshBadges();
-  }catch(e){$('qstat').textContent='Could not load the queue. Check your connection and tap Refresh.'}
+  }catch(e){qerr=L().qFail;drawQueue()}
 }
-function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'}
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?L().now:m<60?L().min(m):L().hr(Math.round(m/60))}
+function instLabel(v){const i=INST_EN.indexOf(v);return i>=0?L().inst[i]:(v==='Any'?L().any:v)}
 function drawQueue(){
   $('qn').textContent=queue.length;
-  $('qstat').textContent=`${queue.length} waiting · updated ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`;
+  $('qstat').textContent=qerr||(qloaded?L().qstat(queue.length,new Date().toLocaleTimeString(lang==='ja'?'ja-JP':[], {hour:'numeric',minute:'2-digit'})):L().qLoading);
   const host=!!pin;
   $('hostTools').hidden=!host;$('hostBtn').hidden=host;
-  $('qlist').innerHTML=queue.length?queue.map((x,i)=>`<li class="qi"><div class="pos">${i+1}</div><div><div class="t">${esc(x.song)}</div><div class="a">${esc(x.artist)}</div><div class="who">${esc(x.name)} · ${esc(x.inst)} · ${ago(x.t)}</div></div>${host?`<div class="host"><button class="btn" data-a="played" data-id="${esc(x.id)}" type="button">Played</button><button class="btn alt" data-a="remove" data-id="${esc(x.id)}" type="button">Remove</button></div>`:'<div></div>'}</li>`).join(''):'<li class="empty">Nothing in the queue yet. Pick a song from the Songs tab.</li>';
-  $('plist').innerHTML=played.length?played.map(x=>`<li class="qi"><div class="pos">✓</div><div><div class="t">${esc(x.song)}</div><div class="a">${esc(x.artist)}</div><div class="who">${esc(x.name)} · played ${ago(x.p)}</div></div>${host?`<div class="host"><button class="btn alt" data-a="undo" data-id="${esc(x.id)}" type="button">Back to queue</button></div>`:'<div></div>'}</li>`).join(''):'<li class="empty">Nothing played yet.</li>';
+  $('qlist').innerHTML=queue.length?queue.map((x,i)=>`<li class="qi"><div class="pos">${i+1}</div><div><div translate="no"><div class="t">${esc(x.song)}</div><div class="a">${esc(x.artist)}</div></div><div class="who"><span translate="no">${esc(x.name)}</span> · ${esc(instLabel(x.inst))} · ${ago(x.t)}</div></div>${host?`<div class="host"><button class="btn" data-a="played" data-id="${esc(x.id)}" type="button">${L().bPlayed}</button><button class="btn alt" data-a="remove" data-id="${esc(x.id)}" type="button">${L().bRemove}</button></div>`:'<div></div>'}</li>`).join(''):`<li class="empty">${L().qEmpty}</li>`;
+  $('plist').innerHTML=played.length?played.map(x=>`<li class="qi"><div class="pos">✓</div><div><div translate="no"><div class="t">${esc(x.song)}</div><div class="a">${esc(x.artist)}</div></div><div class="who"><span translate="no">${esc(x.name)}</span> · ${L().playedAgo(ago(x.p))}</div></div>${host?`<div class="host"><button class="btn alt" data-a="undo" data-id="${esc(x.id)}" type="button">${L().bUndo}</button></div>`:'<div></div>'}</li>`).join(''):`<li class="empty">${L().pEmpty}</li>`;
 }
 async function hostAct(a,id,btn){
   if(btn)btn.disabled=true;
-  try{const d=await api({action:a,id,pin});if(!d.ok){alertBar(d.error);if(/PIN/.test(d.error)){pin='';store.set('yargHostPin','')}}}
-  catch(e){alertBar('That didn\u2019t go through. Try again.')}
-  await loadQueue();
+  try{const d=await api({action:a,id,pin});if(!d.ok){qerr=terr(d.error);if(/PIN/.test(d.error)){pin='';store.set('yargHostPin','')}}}
+  catch(e){qerr=L().tryAgain}
+  const keep=qerr;await loadQueue();if(keep&&!qerr){qerr=keep;drawQueue();qerr=''}
 }
-function alertBar(t){$('qstat').textContent=t}
 $('qlist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)hostAct(b.dataset.a,b.dataset.id,b)});
 $('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)hostAct(b.dataset.a,b.dataset.id,b)});
 $('refresh').addEventListener('click',loadQueue);
-$('clearQ').addEventListener('click',()=>{if($('clearQ').dataset.sure){delete $('clearQ').dataset.sure;$('clearQ').textContent='Clear queue';hostAct('clear')}else{$('clearQ').dataset.sure=1;$('clearQ').textContent='Tap again to clear all';setTimeout(()=>{delete $('clearQ').dataset.sure;$('clearQ').textContent='Clear queue'},4000)}});
+$('clearQ').addEventListener('click',()=>{const b=$('clearQ');if(b.dataset.sure){delete b.dataset.sure;b.textContent=L().clear;hostAct('clear')}else{b.dataset.sure=1;b.textContent=L().clearSure;setTimeout(()=>{delete b.dataset.sure;b.textContent=L().clear},4000)}});
 $('hostOff').addEventListener('click',()=>{pin='';store.set('yargHostPin','');drawQueue()});
 $('hostBtn').addEventListener('click',()=>{$('pMsg').textContent='';$('pin').value='';$('dPin').showModal()});
 $('pCancel').addEventListener('click',()=>$('dPin').close());
 $('fPin').addEventListener('submit',async e=>{
-  e.preventDefault();const p=$('pin').value.trim();$('pMsg').className='msg';$('pMsg').textContent='Checking…';
-  try{const d=await api({action:'check',pin:p});if(d.ok){pin=p;store.set('yargHostPin',p);$('dPin').close();drawQueue()}else{$('pMsg').className='msg err';$('pMsg').textContent=d.error}}
-  catch(err){$('pMsg').className='msg err';$('pMsg').textContent=err.message||'Could not check the PIN.'}
+  e.preventDefault();const p=$('pin').value.trim();$('pMsg').className='msg';$('pMsg').textContent=L().checking;
+  try{const d=await api({action:'check',pin:p});if(d.ok){pin=p;store.set('yargHostPin',p);$('dPin').close();drawQueue()}else{$('pMsg').className='msg err';$('pMsg').textContent=terr(d.error)}}
+  catch(err){$('pMsg').className='msg err';$('pMsg').textContent=err.message?terr(err.message):L().pinFail}
 });
 
 /* ---------- requests ---------- */
 function openReq(i){
   picked=songs[i];
   $('rSong').textContent=picked.t;$('rArtist').textContent=picked.a;
-  $('rInst').innerHTML='<option>Any</option>'+picked.d.map((v,j)=>v>=0&&j<4?`<option>${INSTFULL[j]}</option>`:'').join('');
+  $('rInst').innerHTML=`<option value="Any">${esc(L().any)}</option>`+picked.d.slice(0,4).map((v,j)=>v>=0?`<option value="${INST_EN[j]}">${esc(L().inst[j])}</option>`:'').join('');
   $('rName').value=store.get('yargName');$('rMsg').textContent='';$('rMsg').className='msg';$('rGo').disabled=false;
   $('dReq').showModal();if(!$('rName').value)$('rName').focus();
 }
 $('rCancel').addEventListener('click',()=>$('dReq').close());
 $('fReq').addEventListener('submit',async e=>{
   e.preventDefault();const name=$('rName').value.trim();if(!name)return;
-  store.set('yargName',name);$('rGo').disabled=true;$('rMsg').className='msg';$('rMsg').textContent='Adding…';
+  store.set('yargName',name);$('rGo').disabled=true;$('rMsg').className='msg';$('rMsg').textContent=L().adding;
   try{
     const d=await api({action:'add',song:picked.t,artist:picked.a,name,inst:$('rInst').value});
-    if(d.ok){$('rMsg').className='msg good';$('rMsg').textContent=`Added! You're #${d.position} in line.`;setTimeout(()=>$('dReq').close(),1600);loadQueue()}
-    else{$('rMsg').className='msg err';$('rMsg').textContent=d.error+(d.position?` It's #${d.position}.`:'');$('rGo').disabled=false}
-  }catch(err){$('rMsg').className='msg err';$('rMsg').textContent=err.message&&!/fetch|JSON/i.test(err.message)?err.message:'That didn\u2019t go through. Check your connection and try again.';$('rGo').disabled=false}
+    if(d.ok){$('rMsg').className='msg good';$('rMsg').textContent=L().added(d.position);setTimeout(()=>$('dReq').close(),1600);loadQueue()}
+    else{$('rMsg').className='msg err';$('rMsg').textContent=terr(d.error)+(d.position?L().itsN(d.position):'');$('rGo').disabled=false}
+  }catch(err){$('rMsg').className='msg err';$('rMsg').textContent=err.message&&!/fetch|JSON/i.test(err.message)?terr(err.message):L().netErr;$('rGo').disabled=false}
 });
 
 /* ---------- catalog ---------- */
+// badge order: guitar, bass, drums, vocals, (keys hidden), harmonies
+const SHOW=[0,1,2,3,5];
 function len(n){return n?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:''}
 function row(s){
-  const ins=s.d.map((v,i)=>v>=0?`<span class="ins">${INST[i]} ${v}</span>`:'').join('');
-  const sub=[s.a,s.y||'',len(s.l)].filter(Boolean).map(esc).join(' · ');
-  const btn=qset.has(s.qk)?`<span class="inq">In queue</span>`:`<button class="btn" type="button" data-i="${s.i}">Request</button>`;
-  return `<li data-row="${s.i}"><div><div class="t">${esc(s.t)}</div><div class="a">${sub}</div></div>${btn}<div class="meta"><span class="tag">${esc(s.g)}${s.x?'*':''}</span>${ins}</div></li>`;
+  const ins=SHOW.map(i=>s.d[i]>=0?`<span class="ins">${L().badge[i]} ${s.d[i]}</span>`:'').join('');
+  const sub=[esc(s.a),s.y||'',len(s.l)].filter(Boolean).join(' · ');
+  const btn=qset.has(s.qk)?`<span class="inq">${L().inQueue}</span>`:`<button class="btn" type="button" data-i="${s.i}">${L().request}</button>`;
+  return `<li data-row="${s.i}"><div translate="no"><div class="t">${esc(s.t)}</div><div class="a">${sub}</div></div>${btn}<div class="meta"><span class="tag">${esc(tg(s.g))}${s.x?'*':''}</span>${ins}</div></li>`;
 }
 function refreshBadges(){
   document.querySelectorAll('#list li[data-row]').forEach(li=>{const s=songs[li.dataset.row];const inq=qset.has(s.qk);const has=!!li.querySelector('.inq');if(inq!==has)li.outerHTML=row(s)});
@@ -246,18 +308,18 @@ function apply(){
   view=songs.filter(s=>(!tag||s.g===tag)&&(!dec||Math.floor(s.y/10)*10==dec)&&(inst===''||s.d[inst]>=0)&&q.every(w=>s.k.includes(w)));
   const by={artist:(a,b)=>a.i-b.i,title:(a,b)=>a.tk.localeCompare(b.tk),new:(a,b)=>b.y-a.y,old:(a,b)=>(a.y||9999)-(b.y||9999),short:(a,b)=>(a.l||9999)-(b.l||9999)}[sort];
   view.sort(by);shown=0;$('list').innerHTML='';draw();
-  $('count').textContent=`${view.length.toLocaleString()} song${view.length===1?'':'s'}`;
+  $('count').textContent=L().count(fmt(view.length));
 }
 function draw(){
   const next=view.slice(shown,shown+PAGE);
   $('list').insertAdjacentHTML('beforeend',next.map(row).join(''));
   shown+=next.length;$('more').hidden=shown>=view.length;
-  if(!view.length)$('list').innerHTML='<li class="empty">No songs match. Try fewer words or another genre.</li>';
+  if(!view.length)$('list').innerHTML=`<li class="empty">${L().noMatch}</li>`;
 }
 function chips(){
   const c={};songs.forEach(s=>c[s.g]=(c[s.g]||0)+1);
   const list=[['',songs.length],...Object.entries(c).sort((a,b)=>b[1]-a[1])];
-  $('chips').innerHTML=list.map(([g,n])=>`<button class="chip" type="button" data-g="${esc(g)}" aria-pressed="${g===tag}">${esc(g||'All')}<small>${n.toLocaleString()}</small></button>`).join('');
+  $('chips').innerHTML=list.map(([g,n])=>`<button class="chip" type="button" data-g="${esc(g)}" aria-pressed="${g===tag}">${esc(g?tg(g):L().all)}<small>${fmt(n)}</small></button>`).join('');
 }
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openReq(+b.dataset.i)});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;tag=b.dataset.g;chips();apply()});
@@ -268,7 +330,7 @@ new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('more').hidden)draw()}
 $('rand').addEventListener('click',()=>{
   const pool=view.length?view:songs;if(!pool.length)return;
   const s=pool[Math.floor(Math.random()*pool.length)];
-  $('list').innerHTML=row(s);$('more').hidden=true;$('count').textContent='Random pick. Tap Surprise me again for another, or search to go back.';
+  $('list').innerHTML=row(s);$('more').hidden=true;$('count').textContent=L().randMsg;
 });
 
 /* ---------- tabs ---------- */
@@ -284,14 +346,14 @@ $('tQueue').addEventListener('click',()=>tab('queue'));
 setInterval(()=>{if(!document.hidden)loadQueue()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadQueue()});
 
+applyLang();
 fetch('songs.json').then(r=>r.json()).then(rows=>{
   songs=rows.map((r,i)=>({t:r[0],a:r[1],al:r[2],y:r[3],g:r[4],x:r[6],l:r[7],d:r.slice(8,14),i,tk:norm(r[0]),k:norm(r[0]+' '+r[1]+' '+r[2]),qk:qkey(r[0],r[1])}));
-  $('sub').textContent=`${songs.length.toLocaleString()} songs. Find one, tap Request, and check the Queue to see when you're up.`;
   const decs=[...new Set(songs.map(s=>Math.floor(s.y/10)*10).filter(y=>y>1900))].sort();
-  $('dec').insertAdjacentHTML('beforeend',decs.map(d=>`<option value="${d}">${d}s</option>`).join(''));
-  chips();apply();
+  $('dec').insertAdjacentHTML('beforeend',decs.map(d=>`<option value="${d}"></option>`).join(''));
+  applyLang();
   if(location.hash==='#queue')tab('queue');else loadQueue();
-}).catch(()=>{$('sub').textContent='The song list could not load. Refresh to try again.'});
+}).catch(()=>{$('sub').textContent=L().loadFail});
 }
 </script>
 </body>
