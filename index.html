@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YARG song requests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#140c0f);--ink:light-dark(#1d1216,#f6ecee);--mut:light-dark(#6d5a60,#b9a5ab);--band:light-dark(#8f1022,#5e0a16);--card:light-dark(#fff,#1f1418);--line:light-dark(#eadfd6,#33232a);--acc:#ffcc33;--accInk:#2a1a00;--ok:light-dark(#1d6b3a,#7fd69e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:20px 16px 0}
+header h1{font-size:clamp(34px,7vw,52px)}
+header p{margin:6px 0 14px;color:#ffd9de}
+.tabs{display:flex;gap:4px}
+.tabs button{min-height:46px;border:0;border-radius:10px 10px 0 0;padding:0 20px;background:transparent;color:#ffd9de;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--accInk);font-size:13px}
+</style>
+<header><div class="wrap">
+  <h1>Pick a song</h1>
+  <p id="sub">Loading the song list…</p>
+  <div class="tabs" role="tablist">
+    <button id="tSongs" role="tab" aria-selected="true" type="button">Songs</button>
+    <button id="tQueue" role="tab" aria-selected="false" type="button">Queue<span class="n" id="qn">0</span></button>
+  </div>
+</div></header>
+
+<!-- SONGS VIEW -->
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.search{display:flex;gap:8px;margin-bottom:8px}
+.search input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--card);color:var(--ink)}
+.btn{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:var(--acc);color:var(--accInk);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;min-height:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 14px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.chip small{opacity:.7;margin-left:4px}
+.sel{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sel select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;flex:1 1 140px}
+main{padding:12px 16px 40px}
+.count{color:var(--mut);font-size:14px;margin:4px 0 10px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.t{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.a{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tag{background:var(--band);color:#fff;border-radius:6px;padding:1px 8px}
+.ins{border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mut)}
+.inq{color:var(--ok);font-weight:700;font-size:14px;white-space:nowrap}
+#more{display:block;margin:16px auto}
+.empty{display:block;padding:30px 0;color:var(--mut);text-align:center;background:none;border:0}
+footer{color:var(--mut);font-size:13px;padding:0 16px 30px}
+</style>
+<section id="vSongs">
+<div class="bar"><div class="wrap">
+  <div class="search">
+    <input id="q" type="search" placeholder="Search song, artist or album" autocomplete="off" aria-label="Search songs">
+    <button id="rand" class="btn alt" type="button">Surprise me</button>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Genre"></div>
+  <div class="sel">
+    <select id="dec" aria-label="Decade"><option value="">Any decade</option></select>
+    <select id="inst" aria-label="Instrument">
+      <option value="">Any instrument</option>
+      <option value="0">Has guitar</option><option value="1">Has bass</option>
+      <option value="2">Has drums</option><option value="3">Has vocals</option>
+      <option value="4">Has keys</option><option value="5">Has vocal harmonies</option>
+    </select>
+    <select id="sort" aria-label="Sort">
+      <option value="artist">Artist A–Z</option><option value="title">Song A–Z</option>
+      <option value="new">Newest first</option><option value="old">Oldest first</option>
+      <option value="short">Shortest first</option>
+    </select>
+  </div>
+</div></div>
+<main><div class="wrap">
+  <div class="count" id="count"></div>
+  <ul id="list"></ul>
+  <button id="more" class="btn alt" type="button" hidden>Show more songs</button>
+</div></main>
+<footer><div class="wrap">Genres marked * are a best guess. Numbers next to each instrument are its difficulty (0 easiest, 6 hardest).</div></footer>
+</section>
+
+<!-- QUEUE VIEW -->
+<style>
+#vQueue main h2{font-size:28px;margin:8px 0 10px}
+.qi{grid-template-columns:auto minmax(0,1fr) auto}
+.pos{font-family:Anton,Impact,sans-serif;font-size:28px;color:var(--band);width:1.6em;text-align:center}
+.who{font-size:14px;color:var(--mut)}
+.host{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.host .btn{min-height:40px;padding:0 12px}
+.hostbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.note{color:var(--mut);font-size:14px}
+.played li{opacity:.75}
+</style>
+<section id="vQueue" hidden>
+<main><div class="wrap">
+  <div class="hostbar">
+    <span class="note" id="qstat">Loading the queue…</span>
+    <span><button id="refresh" class="btn alt" type="button">Refresh</button> <button id="hostBtn" class="btn alt" type="button">Host</button></span>
+  </div>
+  <div id="hostTools" hidden class="hostbar"><span class="note">Host mode is on for this device.</span><span><button id="clearQ" class="btn alt" type="button">Clear queue</button> <button id="hostOff" class="btn alt" type="button">Leave host mode</button></span></div>
+  <h2>Up next</h2>
+  <ul id="qlist"></ul>
+  <h2>Played</h2>
+  <ul id="plist" class="played"></ul>
+</div></main>
+</section>
+
+<!-- DIALOGS -->
+<style>
+dialog{border:0;border-radius:14px;padding:0;width:min(440px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{font-size:26px}
+dialog label{display:grid;gap:4px;font-weight:600;font-size:14px}
+dialog input,dialog select{min-height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.msg{min-height:1.5em;font-size:14px}
+.msg.err{color:#d4233c}.msg.good{color:var(--ok);font-weight:700}
+</style>
+<dialog id="dReq"><form id="fReq">
+  <h2>Request this song</h2>
+  <div><div class="t" id="rSong"></div><div class="a" id="rArtist"></div></div>
+  <label>Your name<input id="rName" maxlength="40" required autocomplete="nickname"></label>
+  <label>You'll play<select id="rInst"></select></label>
+  <div class="msg" id="rMsg" role="status"></div>
+  <div class="row"><button class="btn alt" type="button" id="rCancel">Cancel</button><button class="btn" id="rGo">Add to queue</button></div>
+</form></dialog>
+<dialog id="dPin"><form id="fPin">
+  <h2>Host mode</h2>
+  <p class="note" style="margin:0">Enter the host PIN to mark songs played or remove them. Only the host needs this.</p>
+  <label>Host PIN<input id="pin" type="password" autocomplete="off" required></label>
+  <div class="msg" id="pMsg" role="status"></div>
+  <div class="row"><button class="btn alt" type="button" id="pCancel">Cancel</button><button class="btn">Turn on</button></div>
+</form></dialog>
+
+<script src="config.js"></script>
+<script>
+{
+const URL_=(window.QUEUE_URL||'').trim();
+const INST=['Gtr','Bass','Drums','Vox','Keys','Harm'];
+const INSTFULL=['Guitar','Bass','Drums','Vocals','Keys','Harmonies'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const store={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+let songs=[],view=[],shown=0,tag='',queue=[],played=[],picked=null;
+let pin=store.get('yargHostPin');
+const PAGE=60;
+
+/* ---------- backend ---------- */
+async function api(body){
+  if(!URL_)throw new Error('Requests are not switched on yet.');
+  const r=body?await fetch(URL_,{method:'POST',body:JSON.stringify(body)}):await fetch(URL_+'?action=list');
+  return r.json();
+}
+const qkey=(s,a)=>norm(s)+'|'+norm(a);
+let qset=new Set();
+async function loadQueue(){
+  if(!URL_){$('qstat').textContent='Requests are not switched on yet.';return}
+  try{
+    const d=await api();
+    if(!d.ok)throw new Error(d.error);
+    queue=d.queue;played=d.played;
+    qset=new Set(queue.map(x=>qkey(x.song,x.artist)));
+    drawQueue();
+    if(!$('vSongs').hidden)refreshBadges();
+  }catch(e){$('qstat').textContent='Could not load the queue. Check your connection and tap Refresh.'}
+}
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'}
+function drawQueue(){
+  $('qn').textContent=queue.length;
+  $('qstat').textContent=`${queue.length} waiting · updated ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`;
+  const host=!!pin;
+  $('hostTools').hidden=!host;$('hostBtn').hidden=host;
+  $('qlist').innerHTML=queue.length?queue.map((x,i)=>`<li class="qi"><div class="pos">${i+1}</div><div><div class="t">${esc(x.song)}</div><div class="a">${esc(x.artist)}</div><div class="who">${esc(x.name)} · ${esc(x.inst)} · ${ago(x.t)}</div></div>${host?`<div class="host"><button class="btn" data-a="played" data-id="${esc(x.id)}" type="button">Played</button><button class="btn alt" data-a="remove" data-id="${esc(x.id)}" type="button">Remove</button></div>`:'<div></div>'}</li>`).join(''):'<li class="empty">Nothing in the queue yet. Pick a song from the Songs tab.</li>';
+  $('plist').innerHTML=played.length?played.map(x=>`<li class="qi"><div class="pos">✓</div><div><div class="t">${esc(x.song)}</div><div class="a">${esc(x.artist)}</div><div class="who">${esc(x.name)} · played ${ago(x.p)}</div></div>${host?`<div class="host"><button class="btn alt" data-a="undo" data-id="${esc(x.id)}" type="button">Back to queue</button></div>`:'<div></div>'}</li>`).join(''):'<li class="empty">Nothing played yet.</li>';
+}
+async function hostAct(a,id,btn){
+  if(btn)btn.disabled=true;
+  try{const d=await api({action:a,id,pin});if(!d.ok){alertBar(d.error);if(/PIN/.test(d.error)){pin='';store.set('yargHostPin','')}}}
+  catch(e){alertBar('That didn\u2019t go through. Try again.')}
+  await loadQueue();
+}
+function alertBar(t){$('qstat').textContent=t}
+$('qlist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)hostAct(b.dataset.a,b.dataset.id,b)});
+$('plist').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)hostAct(b.dataset.a,b.dataset.id,b)});
+$('refresh').addEventListener('click',loadQueue);
+$('clearQ').addEventListener('click',()=>{if($('clearQ').dataset.sure){delete $('clearQ').dataset.sure;$('clearQ').textContent='Clear queue';hostAct('clear')}else{$('clearQ').dataset.sure=1;$('clearQ').textContent='Tap again to clear all';setTimeout(()=>{delete $('clearQ').dataset.sure;$('clearQ').textContent='Clear queue'},4000)}});
+$('hostOff').addEventListener('click',()=>{pin='';store.set('yargHostPin','');drawQueue()});
+$('hostBtn').addEventListener('click',()=>{$('pMsg').textContent='';$('pin').value='';$('dPin').showModal()});
+$('pCancel').addEventListener('click',()=>$('dPin').close());
+$('fPin').addEventListener('submit',async e=>{
+  e.preventDefault();const p=$('pin').value.trim();$('pMsg').className='msg';$('pMsg').textContent='Checking…';
+  try{const d=await api({action:'check',pin:p});if(d.ok){pin=p;store.set('yargHostPin',p);$('dPin').close();drawQueue()}else{$('pMsg').className='msg err';$('pMsg').textContent=d.error}}
+  catch(err){$('pMsg').className='msg err';$('pMsg').textContent=err.message||'Could not check the PIN.'}
+});
+
+/* ---------- requests ---------- */
+function openReq(i){
+  picked=songs[i];
+  $('rSong').textContent=picked.t;$('rArtist').textContent=picked.a;
+  $('rInst').innerHTML='<option>Any</option>'+picked.d.map((v,j)=>v>=0&&j<5?`<option>${INSTFULL[j]}</option>`:'').join('');
+  $('rName').value=store.get('yargName');$('rMsg').textContent='';$('rMsg').className='msg';$('rGo').disabled=false;
+  $('dReq').showModal();if(!$('rName').value)$('rName').focus();
+}
+$('rCancel').addEventListener('click',()=>$('dReq').close());
+$('fReq').addEventListener('submit',async e=>{
+  e.preventDefault();const name=$('rName').value.trim();if(!name)return;
+  store.set('yargName',name);$('rGo').disabled=true;$('rMsg').className='msg';$('rMsg').textContent='Adding…';
+  try{
+    const d=await api({action:'add',song:picked.t,artist:picked.a,name,inst:$('rInst').value});
+    if(d.ok){$('rMsg').className='msg good';$('rMsg').textContent=`Added! You're #${d.position} in line.`;setTimeout(()=>$('dReq').close(),1600);loadQueue()}
+    else{$('rMsg').className='msg err';$('rMsg').textContent=d.error+(d.position?` It's #${d.position}.`:'');$('rGo').disabled=false}
+  }catch(err){$('rMsg').className='msg err';$('rMsg').textContent=err.message&&!/fetch|JSON/i.test(err.message)?err.message:'That didn\u2019t go through. Check your connection and try again.';$('rGo').disabled=false}
+});
+
+/* ---------- catalog ---------- */
+function len(n){return n?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:''}
+function row(s){
+  const ins=s.d.map((v,i)=>v>=0?`<span class="ins">${INST[i]} ${v}</span>`:'').join('');
+  const sub=[s.a,s.y||'',len(s.l)].filter(Boolean).map(esc).join(' · ');
+  const btn=qset.has(s.qk)?`<span class="inq">In queue</span>`:`<button class="btn" type="button" data-i="${s.i}">Request</button>`;
+  return `<li data-row="${s.i}"><div><div class="t">${esc(s.t)}</div><div class="a">${sub}</div></div>${btn}<div class="meta"><span class="tag">${esc(s.g)}${s.x?'*':''}</span>${ins}</div></li>`;
+}
+function refreshBadges(){
+  document.querySelectorAll('#list li[data-row]').forEach(li=>{const s=songs[li.dataset.row];const inq=qset.has(s.qk);const has=!!li.querySelector('.inq');if(inq!==has)li.outerHTML=row(s)});
+}
+function apply(){
+  const q=norm($('q').value.trim()).split(/\s+/).filter(Boolean);
+  const dec=$('dec').value,inst=$('inst').value,sort=$('sort').value;
+  view=songs.filter(s=>(!tag||s.g===tag)&&(!dec||Math.floor(s.y/10)*10==dec)&&(inst===''||s.d[inst]>=0)&&q.every(w=>s.k.includes(w)));
+  const by={artist:(a,b)=>a.i-b.i,title:(a,b)=>a.tk.localeCompare(b.tk),new:(a,b)=>b.y-a.y,old:(a,b)=>(a.y||9999)-(b.y||9999),short:(a,b)=>(a.l||9999)-(b.l||9999)}[sort];
+  view.sort(by);shown=0;$('list').innerHTML='';draw();
+  $('count').textContent=`${view.length.toLocaleString()} song${view.length===1?'':'s'}`;
+}
+function draw(){
+  const next=view.slice(shown,shown+PAGE);
+  $('list').insertAdjacentHTML('beforeend',next.map(row).join(''));
+  shown+=next.length;$('more').hidden=shown>=view.length;
+  if(!view.length)$('list').innerHTML='<li class="empty">No songs match. Try fewer words or another genre.</li>';
+}
+function chips(){
+  const c={};songs.forEach(s=>c[s.g]=(c[s.g]||0)+1);
+  const list=[['',songs.length],...Object.entries(c).sort((a,b)=>b[1]-a[1])];
+  $('chips').innerHTML=list.map(([g,n])=>`<button class="chip" type="button" data-g="${esc(g)}" aria-pressed="${g===tag}">${esc(g||'All')}<small>${n.toLocaleString()}</small></button>`).join('');
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)openReq(+b.dataset.i)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;tag=b.dataset.g;chips();apply()});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,150)});
+['dec','inst','sort'].forEach(id=>$(id).addEventListener('change',apply));
+$('more').addEventListener('click',draw);
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('more').hidden)draw()},{rootMargin:'400px'}).observe($('more'));
+$('rand').addEventListener('click',()=>{
+  const pool=view.length?view:songs;if(!pool.length)return;
+  const s=pool[Math.floor(Math.random()*pool.length)];
+  $('list').innerHTML=row(s);$('more').hidden=true;$('count').textContent='Random pick. Tap Surprise me again for another, or search to go back.';
+});
+
+/* ---------- tabs ---------- */
+function tab(which){
+  const q=which==='queue';
+  $('vSongs').hidden=q;$('vQueue').hidden=!q;
+  $('tSongs').setAttribute('aria-selected',!q);$('tQueue').setAttribute('aria-selected',q);
+  history.replaceState(null,'',q?'#queue':'#songs');
+  if(q)loadQueue();else refreshBadges();
+}
+$('tSongs').addEventListener('click',()=>tab('songs'));
+$('tQueue').addEventListener('click',()=>tab('queue'));
+setInterval(()=>{if(!document.hidden)loadQueue()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadQueue()});
+
+fetch('songs.json').then(r=>r.json()).then(rows=>{
+  songs=rows.map((r,i)=>({t:r[0],a:r[1],al:r[2],y:r[3],g:r[4],x:r[6],l:r[7],d:r.slice(8,14),i,tk:norm(r[0]),k:norm(r[0]+' '+r[1]+' '+r[2]),qk:qkey(r[0],r[1])}));
+  $('sub').textContent=`${songs.length.toLocaleString()} songs. Find one, tap Request, and check the Queue to see when you're up.`;
+  const decs=[...new Set(songs.map(s=>Math.floor(s.y/10)*10).filter(y=>y>1900))].sort();
+  $('dec').insertAdjacentHTML('beforeend',decs.map(d=>`<option value="${d}">${d}s</option>`).join(''));
+  chips();apply();
+  if(location.hash==='#queue')tab('queue');else loadQueue();
+}).catch(()=>{$('sub').textContent='The song list could not load. Refresh to try again.'});
+}
+</script>
+</body>
+</html>
